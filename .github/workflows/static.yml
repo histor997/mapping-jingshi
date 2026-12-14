@@ -1,0 +1,32 @@
+name: Publish Mapping Jingshi
+on:
+  push:
+    branches: [main]
+    paths: [site.zip, .github/workflows/static.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Verify and unpack v0.1
+        run: |
+          echo 'db545e47b07c818f9a0e13c3603a77a7d215131adebeeb28efbe4be7e58fae93  site.zip' | sha256sum -c -
+          unzip -q site.zip -d public
+          test -s public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
